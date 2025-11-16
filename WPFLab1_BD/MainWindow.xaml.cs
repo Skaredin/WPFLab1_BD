@@ -92,6 +92,66 @@ namespace WPFLab1_BD
                 tbAverageAuthors.Text = $"Среднее число авторов на издание: {Convert.ToDouble(result):0.00}";
             }
         }
+        // 5. Перенос с таблицы на таблицу old, с прошедшей датой.
+        private void BtnMoveOldSales_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Вставляем записи в Sales_OLD и получаем количество
+                    string sqlInsert = @"
+                INSERT INTO Sales_OLD (stor_id, title_id, ord_date, qty, payterms)
+                SELECT stor_id, title_id, CAST(ord_date AS DATE), qty, payterms
+                FROM Sales
+                WHERE TRY_CAST(ord_date AS DATE) < CAST(GETDATE() AS DATE);";
+
+                    int rowsInserted;
+                    using (SqlCommand cmdInsert = new SqlCommand(sqlInsert, conn))
+                    {
+                        rowsInserted = cmdInsert.ExecuteNonQuery();
+                    }
+
+                    tbResult.Text = $"Перенесено {rowsInserted} записей в Sales_OLD.";
+
+                    if (rowsInserted > 0)
+                    {
+                        // Удаляем только те строки, которые были перенесены
+                        string sqlDelete = @"
+                    DELETE S
+                    FROM Sales S
+                    INNER JOIN Sales_OLD SO
+                    ON S.stor_id = SO.stor_id 
+                    AND S.title_id = SO.title_id
+                    AND CAST(S.ord_date AS DATE) = CAST(SO.ord_date AS DATE)
+                    AND S.qty = SO.qty
+                    AND S.payterms = SO.payterms
+                    WHERE CAST(S.ord_date AS DATE) < CAST(GETDATE() AS DATE);";
+
+                        using (SqlCommand cmdDelete = new SqlCommand(sqlDelete, conn))
+                        {
+                            int rowsDeleted = cmdDelete.ExecuteNonQuery();
+                            tbResult.Text += $"\nУдалено {rowsDeleted} записей из Sales.";
+                        }
+                    }
+
+                    // Обновляем DataGrid, чтобы показать содержимое Sales_OLD
+                    string sqlSelectOld = "SELECT * FROM Sales_OLD";
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(sqlSelectOld, conn))
+                    {
+                        DataTable dtOld = new DataTable();
+                        adapter.Fill(dtOld);
+                        dgOldSales.ItemsSource = dtOld.DefaultView;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
+        }
 
         // Показать таблицу titles
         private void BtnShowTitles_Click(object sender, RoutedEventArgs e)

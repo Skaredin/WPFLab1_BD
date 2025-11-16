@@ -2,6 +2,7 @@
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace WPFLab1_BD
 {
@@ -120,15 +121,15 @@ namespace WPFLab1_BD
                     {
                         // Удаляем только те строки, которые были перенесены
                         string sqlDelete = @"
-                    DELETE S
-                    FROM Sales S
-                    INNER JOIN Sales_OLD SO
-                    ON S.stor_id = SO.stor_id 
-                    AND S.title_id = SO.title_id
-                    AND CAST(S.ord_date AS DATE) = CAST(SO.ord_date AS DATE)
-                    AND S.qty = SO.qty
-                    AND S.payterms = SO.payterms
-                    WHERE CAST(S.ord_date AS DATE) < CAST(GETDATE() AS DATE);";
+                        DELETE S
+                        FROM Sales S
+                        INNER JOIN Sales_OLD SO
+                        ON S.stor_id = SO.stor_id 
+                        AND S.title_id = SO.title_id
+                        AND CAST(S.ord_date AS DATE) = CAST(SO.ord_date AS DATE)
+                        AND S.qty = SO.qty
+                        AND S.payterms = SO.payterms
+                        WHERE CAST(S.ord_date AS DATE) < CAST(GETDATE() AS DATE);";
 
                         using (SqlCommand cmdDelete = new SqlCommand(sqlDelete, conn))
                         {
@@ -152,6 +153,67 @@ namespace WPFLab1_BD
                 MessageBox.Show("Ошибка: " + ex.Message);
             }
         }
+
+        // 6. titles заменяет значение поля ytd_sale.
+        private void BtnUpdateYtdSales_Click(object sender, RoutedEventArgs e)
+        {
+            string sql = @"
+                UPDATE titles
+                SET ytd_sales = ISNULL(s.TotalQty, 0)
+                FROM titles t
+                LEFT JOIN (
+                    SELECT title_id, SUM(qty) AS TotalQty
+                    FROM sales
+                    GROUP BY title_id
+                ) s ON t.title_id = s.title_id;";
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    int rowsAffected = cmd.ExecuteNonQuery();
+                    MessageBox.Show($"Обновлено строк: {rowsAffected}");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
+        }
+
+        private void BtnLoadBefore_Click(object sender, RoutedEventArgs e)
+        {
+            LoadTitlesIntoGrid(dgBefore);
+        }
+
+        private void BtnLoadAfter_Click(object sender, RoutedEventArgs e)
+        {
+            LoadTitlesIntoGrid(dgAfter);
+        }
+
+        private void LoadTitlesIntoGrid(DataGrid grid)
+        {
+            string sql = "SELECT title_id, title, ytd_sales FROM titles";
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlDataAdapter adapter = new SqlDataAdapter(sql, conn))
+                {
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    grid.ItemsSource = dt.DefaultView;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
+        }
+        
+
 
         // Показать таблицу titles
         private void BtnShowTitles_Click(object sender, RoutedEventArgs e)

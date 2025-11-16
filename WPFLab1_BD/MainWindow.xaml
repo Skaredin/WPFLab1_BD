@@ -1,0 +1,60 @@
+﻿<Window x:Class="WPFLab1_BD.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Лабораторная работа 6-8" Height="700" Width="950">
+    <Grid Margin="10">
+        <TabControl>
+            <!-- 1. Исправление даты публикации -->
+            <TabItem Header="Исправить дату">
+                <StackPanel Margin="10">
+                    <TextBlock Text="Введите Title_id:" FontWeight="Bold"/>
+                    <TextBox x:Name="tbTitleId" Width="200" Margin="0,5,0,10"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Исправить дату" Click="BtnFixDate_Click" Width="150"/>
+                        <Button Content="Показать таблицу titles" Click="BtnShowTitles_Click" Width="180" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <DataGrid x:Name="dgTitles" Height="200" AutoGenerateColumns="True"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 2. Замена цены книги -->
+            <TabItem Header="Замена цены">
+                <StackPanel Margin="10">
+                    <TextBlock Text="Название книги:" FontWeight="Bold"/>
+                    <TextBox x:Name="tbBookName" Width="300" Margin="0,5,0,10"/>
+                    <TextBlock Text="Новая цена:" FontWeight="Bold"/>
+                    <TextBox x:Name="tbNewPrice" Width="100" Margin="0,5,0,10"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Заменить цену" Click="BtnChangePrice_Click" Width="150"/>
+                        <Button Content="Показать таблицу titles" Click="BtnShowTitles_Click" Width="180" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <DataGrid x:Name="dgTitlesPrice" Height="200" AutoGenerateColumns="True"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 3. Удаление строк из Sales -->
+            <TabItem Header="Удалить строки Sales">
+                <StackPanel Margin="10">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Удалить строки" Click="BtnDeleteSales_Click" Width="150"/>
+                        <Button Content="Показать таблицу Sales" Click="BtnShowSales_Click" Width="180" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <DataGrid x:Name="dgDeletedSales" Height="200" AutoGenerateColumns="True"/>
+                    <DataGrid x:Name="dgSales" Height="200" AutoGenerateColumns="True" Margin="0,10,0,0"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 4. Среднее число авторов -->
+            <TabItem Header="Среднее число авторов">
+                <StackPanel Margin="10">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Посчитать среднее" Click="BtnAverageAuthors_Click" Width="200"/>
+                        <Button Content="Показать таблицу titleauthor" Click="BtnShowTitleAuthor_Click" Width="220" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="tbAverageAuthors" FontSize="16" FontWeight="Bold"/>
+                    <DataGrid x:Name="dgTitleAuthor" Height="300" AutoGenerateColumns="True" Margin="0,10,0,0"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
